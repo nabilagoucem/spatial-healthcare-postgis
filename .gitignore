@@ -1,0 +1,14 @@
+# Python virtual environment & cache
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Local secrets & DB credentials
+.env
+
+# Raw and processed geospatial files (keep repo lightweight)
+data/
+*.geojson
+*.gpkg
+*.shp
