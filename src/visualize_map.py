@@ -34,14 +34,35 @@ def build_map():
 
     center_lat = float(gdf_4326.geometry.y.mean())
     center_lon = float(gdf_4326.geometry.x.mean())
-    fmap = folium.Map(location=[center_lat, center_lon], zoom_start=11, tiles="OpenStreetMap")
 
+    # Esri World Light Gray Base shows the Algiers coastline, roads & communes without 403 blocks
     fmap = folium.Map(
         location=[center_lat, center_lon],
         zoom_start=11,
-        tiles=None,
+        tiles="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+        attr="Tiles © Esri — Esri, DeLorme, NAVTEQ",
     )
 
+    # Optional street map switcher in top-right LayerControl
+    folium.TileLayer(
+        tiles="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+        attr="Tiles © Esri",
+        name="Esri Street Map",
+        overlay=False,
+        control=True,
+    ).add_to(fmap)
+
+    # Highlight the Algiers Wilaya boundary clearly
+    folium.GeoJson(
+        boundary_4326.__geo_interface__,
+        name="Algiers Wilaya Boundary",
+        style_function=lambda _: {
+            "color": "#1d3557",
+            "weight": 2.5,
+            "fillColor": "#a8dadc",
+            "fillOpacity": 0.08,
+        },
+    ).add_to(fmap)
 
     palette = [
         "#e63946", "#2a9d8f", "#e9c46a", "#457b9d", "#8338ec",
@@ -59,9 +80,9 @@ def build_map():
     for lat, lon, name, ftype, cid in points:
         cid_int = int(cid)
         is_noise = cid_int == -1
-        color = "#555555" if is_noise else palette[cid_int % len(palette)]
-        radius = 5.5 if is_noise else 4.0
-        fill_opacity = 0.9 if is_noise else 0.72
+        color = "#495057" if is_noise else palette[cid_int % len(palette)]
+        radius = 5.0 if is_noise else 4.2
+        fill_opacity = 0.85 if is_noise else 0.78
 
         popup_html = (
             f"<b>{name}</b><br>"
@@ -71,13 +92,17 @@ def build_map():
         folium.CircleMarker(
             location=[float(lat), float(lon)],
             radius=radius,
-            color=color,
+            color="#ffffff",
+            weight=0.6,
             fill=True,
             fill_color=color,
             fill_opacity=fill_opacity,
-            weight=1,
             popup=folium.Popup(popup_html, max_width=250),
         ).add_to(fmap)
+
+    # Frame the map neatly around Algiers' exact bounding box
+    minx, miny, maxx, maxy = boundary_4326.total_bounds
+    fmap.fit_bounds([[miny, minx], [maxy, maxx]])
 
     folium.LayerControl().add_to(fmap)
     os.makedirs("outputs", exist_ok=True)
