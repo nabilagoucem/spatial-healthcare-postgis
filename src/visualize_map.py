@@ -36,15 +36,12 @@ def build_map():
     center_lon = float(gdf_4326.geometry.x.mean())
     fmap = folium.Map(location=[center_lat, center_lon], zoom_start=11, tiles="OpenStreetMap")
 
-    folium.GeoJson(
-        boundary_4326.__geo_interface__,
-        name="Algiers Boundary",
-        style_function=lambda _: {
-            "color": "#2b5c8f",
-            "weight": 2,
-            "fillOpacity": 0.04,
-        },
-    ).add_to(fmap)
+    fmap = folium.Map(
+        location=[center_lat, center_lon],
+        zoom_start=11,
+        tiles=None,
+    )
+
 
     palette = [
         "#e63946", "#2a9d8f", "#e9c46a", "#457b9d", "#8338ec",
